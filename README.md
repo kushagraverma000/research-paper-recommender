@@ -1,63 +1,260 @@
-Markdown
-# Research Paper Recommender System
+<div align="center">
 
-[![CI/CD Pipeline](https://github.com/yourname/research-recommender/actions/workflows/ci.yml/badge.svg)](https://github.com/yourname/research-recommender/actions)
-[![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11-blue)](https://www.python.org/)
+# 📚 Research Paper Recommender System
+
+### Production-Grade Hybrid Recommendation Engine for Academic Literature Discovery
+
+A scalable recommendation system that combines **Collaborative Filtering**, **Scientific NLP Embeddings**, and **Citation Graph Learning** to deliver personalized and context-aware research paper recommendations.
+
+[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11-blue?logo=python)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-red?logo=pytorch)](https://pytorch.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-green?logo=fastapi)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue?logo=postgresql)](https://www.postgresql.org/)
+[![FAISS](https://img.shields.io/badge/FAISS-Vector%20Search-orange)](https://github.com/facebookresearch/faiss)
+
+[![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker)](https://www.docker.com/)
+[![AWS ECS](https://img.shields.io/badge/AWS-ECS%20Fargate-FF9900?logo=amazonaws)](https://aws.amazon.com/ecs/)
+[![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF?logo=githubactions)](https://github.com/features/actions)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code Style: Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![Type Checked](https://img.shields.io/badge/Type%20Checked-MyPy-blue)](https://mypy-lang.org/)
+[![Tests](https://img.shields.io/badge/Tested-PyTest-success)](https://pytest.org/)
 
-A production-grade hybrid recommendation engine that surfaces highly relevant academic papers. By fusing collaborative filtering (user–item interactions), semantic NLP embeddings (SPECTER2 / SciBERT), and graph-based citation features into a single learned weighted scorer, this system delivers personalized and content-aware recommendations at scale.
-
----
-
-## 🏗️ System Architecture
-
-The engine utilizes a hybrid retrieval and ranking pipeline. Candidate generation leverages Sub-linear semantic vector search via a FAISS Approximate Nearest Neighbors (ANN) index, combined with Matrix Factorization scores. 
-
-Semantic Scholar API ──┐
-ArXiv metadata         ├──▶ Ingestion ──▶ PostgreSQL ──▶ Feature Engineering
-User interactions ─────┘                                        │
-▼
-┌─────────────────────────┐
-│  CF branch (PyTorch MF) │
-│  NLP branch (SPECTER2)  │
-│  Citation graph (Node2V)│
-└──────────┬──────────────┘
-│ weighted fusion
-▼
-FastAPI service
-FAISS ANN index
-Docker + AWS ECS
-
-
-### Key Subsystems
-* **Data Ingestion Pipeline:** Asynchronously pulls metadata and citation graphs from ArXiv and Semantic Scholar APIs, persisting data into normalized PostgreSQL tables.
-* **Feature Engineering:** Generates high-density embeddings using `SPECTER2` (optimized for scientific document representation) and extracts network topologies via Node2Vec.
-* **Hybrid Modeling:** Fuses collaborative matrix factorization with deep text semantics to mitigate the cold-start problem.
-* **Serving Layer:** A containerized FastAPI service exposing low-latency endpoints backed by a FAISS index for vector retrieval.
+</div>
 
 ---
 
-## 📈 Key Results & Performance
+<p align="center">
+  <a href="#-overview">Overview</a> •
+  <a href="#-architecture">Architecture</a> •
+  <a href="#-features">Features</a> •
+  <a href="#-tech-stack">Tech Stack</a> •
+  <a href="#-project-structure">Project Structure</a> •
+  <a href="#-quickstart">Quickstart</a> •
+  <a href="#-api-reference">API</a>
+</p>
 
-Evaluated on a validation dataset of 100,000 user interactions and 50,000 academic papers. The hybrid system significantly outperforms traditional Collaborative Filtering (CF) baselines, particularly on long-tail/new papers.
+---
 
-| Metric | Baseline (CF only) | Hybrid System | Δ (Improvement) |
-| :--- | :---: | :---: | :---: |
-| **Precision@10** | 0.31 | **0.41** | `+32%` |
-| **Recall@10** | 0.24 | **0.33** | `+37%` |
-| **NDCG@10** | 0.28 | **0.39** | `+39%` |
-| **Inference Latency (p99)** | 180 ms | **22 ms (FAISS)** | `-87.7%` |
+## 🚀 Overview
+
+Research Paper Recommender System is a production-grade hybrid recommendation engine designed to help researchers discover highly relevant academic literature.
+
+Traditional recommendation systems often struggle with:
+
+* Cold-start papers with little interaction history
+* Sparse user engagement data
+* Limited semantic understanding of research content
+* Ignoring citation relationships between papers
+
+This project addresses these challenges by combining:
+
+* **Collaborative Filtering** for personalization
+* **Scientific Document Embeddings** for semantic understanding
+* **Citation Graph Learning** for structural knowledge discovery
+* **FAISS Vector Search** for scalable retrieval
+
+The result is a modern recommendation pipeline capable of generating personalized, content-aware recommendations while maintaining low-latency inference suitable for production deployment.
+
+---
+
+## 🏗️ Architecture
+
+```text
+                        ┌─────────────────────┐
+                        │ Semantic Scholar API│
+                        └──────────┬──────────┘
+                                   │
+                        ┌──────────▼──────────┐
+                        │      ArXiv API      │
+                        └──────────┬──────────┘
+                                   │
+                                   ▼
+                    ┌─────────────────────────┐
+                    │ Data Ingestion Pipeline │
+                    └──────────┬──────────────┘
+                               │
+                               ▼
+                    ┌─────────────────────────┐
+                    │      PostgreSQL         │
+                    └──────────┬──────────────┘
+                               │
+           ┌───────────────────┼───────────────────┐
+           ▼                   ▼                   ▼
+
+ Collaborative       Scientific NLP       Citation Graph
+   Filtering          Embeddings             Features
+  (PyTorch MF)         (SPECTER2)           (Node2Vec)
+
+           └───────────────────┼───────────────────┘
+                               ▼
+                     Hybrid Ranking Engine
+                               │
+                               ▼
+                        FAISS ANN Index
+                               │
+                               ▼
+                         FastAPI Service
+                               │
+                               ▼
+                      Docker + AWS ECS
+```
+
+---
+
+## ✨ Features
+
+### Recommendation Engine
+
+* Hybrid Recommendation Architecture
+* Personalized User Recommendations
+* Scientific Paper Similarity Search
+* Citation-Aware Ranking
+* Cold-Start Mitigation Strategy
+* Weighted Multi-Signal Scoring
+
+### Machine Learning
+
+* Matrix Factorization using PyTorch
+* Scientific NLP Embeddings with SPECTER2
+* Citation Graph Embeddings using Node2Vec
+* Feature Engineering Pipeline
+* Offline Evaluation Framework
+
+### Backend Engineering
+
+* FastAPI REST API
+* Async Database Operations
+* Type-Safe Pydantic Models
+* Modular Service Architecture
+* Structured Configuration Management
+
+### MLOps & Infrastructure
+
+* Dockerized Deployment
+* AWS ECS Ready
+* GitHub Actions CI/CD
+* Automated Testing
+* Static Type Checking
+* Code Quality Enforcement
+* Reproducible Training Pipelines
+
+---
+
+## 🔍 Core Components
+
+### Data Ingestion
+
+Academic metadata is collected and normalized from multiple sources.
+
+**Sources**
+
+* ArXiv
+* Semantic Scholar
+* User Interaction Events
+
+**Capabilities**
+
+* Asynchronous ingestion
+* Incremental updates
+* Data validation
+* PostgreSQL persistence
+
+---
+
+### Scientific Document Understanding
+
+Research papers are converted into dense semantic representations using domain-specific language models.
+
+**Models**
+
+* SPECTER2
+* SciBERT
+
+These embeddings capture:
+
+* Research topics
+* Semantic similarity
+* Methodological relationships
+* Domain relevance
+
+---
+
+### Collaborative Filtering
+
+Learns user preferences from historical interaction patterns.
+
+**Implemented Using**
+
+* Matrix Factorization
+* PyTorch
+
+**Benefits**
+
+* Personalized recommendations
+* User preference modeling
+* Behavioral learning
+
+---
+
+### Citation Graph Learning
+
+Research papers naturally form citation networks.
+
+Node2Vec embeddings capture:
+
+* Research communities
+* Structural similarity
+* Influential papers
+* Citation neighborhoods
+
+---
+
+### Hybrid Ranking Engine
+
+Final recommendations are generated using a weighted fusion of:
+
+* Collaborative Filtering Scores
+* Semantic Similarity Scores
+* Citation Graph Scores
+
+This enables stronger recommendation quality while reducing common recommender-system limitations.
+
+---
+
+### Vector Retrieval
+
+Semantic retrieval is powered by:
+
+* FAISS Approximate Nearest Neighbor Search
+
+Benefits include:
+
+* Low-latency retrieval
+* Scalable vector search
+* Efficient similarity matching
+* Production-ready indexing
 
 ---
 
 ## 🛠️ Tech Stack
 
-* **ML/DL & Vector Search:** PyTorch, Sentence-Transformers (`SPECTER2`), scikit-learn, FAISS
-* **Data Layer:** PostgreSQL, SQLAlchemy (Async ORM), pandas, NumPy
-* **API Layer:** FastAPI, Pydantic v2, Uvicorn
-* **Infrastructure & CI/CD:** Docker, AWS ECS (Fargate), GitHub Actions
-* **Quality Assurance:** `pytest`, `ruff`, `mypy`, `pre-commit`
+| Layer            | Technologies           |
+| ---------------- | ---------------------- |
+| Machine Learning | PyTorch, Scikit-Learn  |
+| Scientific NLP   | SPECTER2, SciBERT      |
+| Graph Learning   | Node2Vec               |
+| Vector Search    | FAISS                  |
+| Data Processing  | Pandas, NumPy          |
+| Database         | PostgreSQL             |
+| ORM              | SQLAlchemy             |
+| Backend          | FastAPI, Pydantic      |
+| Serving          | Uvicorn                |
+| Infrastructure   | Docker, AWS ECS        |
+| CI/CD            | GitHub Actions         |
+| Testing          | PyTest                 |
+| Code Quality     | Ruff, MyPy, Pre-Commit |
 
 ---
 
@@ -65,107 +262,254 @@ Evaluated on a validation dataset of 100,000 user interactions and 50,000 academ
 
 ```text
 research-recommender/
-├── .github/workflows/     # GitHub Actions CI/CD workflows
-├── configs/               # Centralized YAML configurations (hyperparameters, API specs)
+│
+├── .github/
+│   └── workflows/
+│
+├── configs/
+│
 ├── data/
-│   ├── raw/               # Immutable raw API payloads
-│   └── processed/         # Serialized feature matrices and static embeddings
-├── docker/                # Production & Local development Dockerfiles
-├── notebooks/             # Exploratory Data Analysis and offline model prototyping
-├── scripts/               # Executive CLI entrypoints for lifecycle execution
-│   ├── build_index.py     # Generates and serializes the FAISS ANN index
-│   ├── evaluate.py        # Computes ranking metrics (NDCG, Recall)
-│   ├── ingest.py          # Data ingestion pipeline orchestration
-│   └── train.py           # Trains PyTorch Collaborative Filtering & weights
-├── src/                   # Core application source code
-│   ├── api/               # FastAPI application layer (routers, schemas, middleware)
-│   ├── evaluation/        # Validation and mathematical tracking modules
-│   ├── features/          # Feature engineering, transformers, tokenization
-│   ├── ingestion/         # Upstream API clients and ETL logic
-│   └── models/            # Architectural code for MF, Hybrid Scorer, and FAISS
-└── tests/                 # Comprehensive test suite (unit & integration)
-🚀 Quickstart
-Prerequisites
-Python 3.10+ or Docker installed locally
+│   ├── raw/
+│   └── processed/
+│
+├── docker/
+│
+├── notebooks/
+│
+├── scripts/
+│   ├── ingest.py
+│   ├── build_index.py
+│   ├── train.py
+│   └── evaluate.py
+│
+├── src/
+│   ├── api/
+│   ├── ingestion/
+│   ├── features/
+│   ├── models/
+│   └── evaluation/
+│
+└── tests/
+```
 
-PostgreSQL instance running (if not using Docker Compose)
+---
 
-1. Installation & Environment Setup
-Clone the repository and install the project in editable mode along with development dependencies:
+## 🚀 Quickstart
 
-Bash
-git clone [https://github.com/yourname/research-recommender](https://github.com/yourname/research-recommender)
+### Prerequisites
+
+* Python 3.10+
+* PostgreSQL
+* Docker (optional)
+
+---
+
+### Clone Repository
+
+```bash
+git clone https://github.com/yourusername/research-recommender.git
+
 cd research-recommender
+```
+
+---
+
+### Install Dependencies
+
+```bash
 pip install -e ".[dev]"
-Initialize your environment configuration:
+```
 
-Bash
+---
+
+### Configure Environment
+
+```bash
 cp configs/env.example .env
-💡 Note: Open .env and fill in your DATABASE_URL and SEMANTIC_SCHOLAR_API_KEY.
+```
 
-2. Execution Pipeline (Local/CLI)
-Execute the end-to-end ML pipeline sequentially:
+Update the environment variables:
 
-Bash
-# Step A: Ingest seed academic papers (default: ~10K items)
+```env
+DATABASE_URL=
+SEMANTIC_SCHOLAR_API_KEY=
+```
+
+---
+
+## ⚙️ Running the Pipeline
+
+### Step 1 — Ingest Research Papers
+
+```bash
 python scripts/ingest.py --limit 10000
+```
 
-# Step B: Generate SPECTER2 embeddings and build FAISS vector index
+### Step 2 — Generate Embeddings & Build FAISS Index
+
+```bash
 python scripts/build_index.py
+```
 
-# Step C: Train the PyTorch collaborative filtering model
+### Step 3 — Train Recommendation Models
+
+```bash
 python scripts/train.py
+```
 
-# Step D: Evaluate model performance against historical holdouts
+### Step 4 — Evaluate Models
+
+```bash
 python scripts/evaluate.py
+```
 
-# Step E: Start the serving gateway locally
+### Step 5 — Launch API Service
+
+```bash
 uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
-3. Rapid Deployment via Docker Compose
-To stand up the database, API layer, and initial index structures natively inside orchestrated containers:
+```
 
-Bash
+---
+
+## 🐳 Docker Deployment
+
+Launch the entire stack locally:
+
+```bash
 docker compose up --build
-🔌 API Reference
-Once the service is active, access interactive Swagger documentation at http://localhost:8000/docs.
+```
 
-Core Endpoints
+Services include:
+
+* FastAPI
+* PostgreSQL
+* FAISS Retrieval Layer
+
+---
+
+## 🔌 API Reference
+
+Interactive Swagger Documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+---
+
+### Get Recommendations
+
+```http
 GET /recommend
-Returns hybrid recommendations optimized for a specific starting paper context.
+```
 
-Params: paper_id: str, top_k: int (default=10)
+Parameters:
 
-Response Type: JSON
+```text
+paper_id
+top_k
+```
 
+Returns hybrid recommendations based on a seed paper.
+
+---
+
+### Personalized Recommendations
+
+```http
 GET /recommend/user
-Returns personalized recommendations for an authenticated user utilizing historical interactions.
+```
 
-Params: user_id: str, top_k: int (default=10)
+Parameters:
 
+```text
+user_id
+top_k
+```
+
+Returns recommendations using user interaction history.
+
+---
+
+### Similar Papers
+
+```http
 GET /similar
-Pure content-based semantic matching bypassing collaborative interaction matrices.
+```
 
-Params: paper_id: str, top_k: int (default=10)
+Parameters:
 
+```text
+paper_id
+top_k
+```
+
+Returns semantically similar papers using vector search.
+
+---
+
+### Health Check
+
+```http
 GET /health
-Liveness and readiness probe for orchestration engines (AWS ECS / Kubernetes).
+```
 
-🧪 Testing & Code Quality
-Quality gates are enforced strictly via CI and local pre-commit hooks.
+Used for readiness and liveness monitoring.
 
-Running Unit & Integration Tests
-The testing paradigm uses automated fixture injection and covers both decoupled operations and integration API boundaries:
+---
 
-Bash
+## 🎯 Engineering Highlights
+
+* Designed a hybrid recommendation architecture combining collaborative, semantic, and graph-based signals.
+* Built scalable semantic retrieval using FAISS Approximate Nearest Neighbor Search.
+* Developed asynchronous ingestion pipelines for academic metadata collection.
+* Implemented a modular ML pipeline for training, evaluation, and serving.
+* Applied software engineering best practices including testing, static typing, linting, and CI/CD.
+* Containerized deployment workflows for cloud-native environments.
+
+---
+
+## 🔮 Future Improvements
+
+* Learning-to-Rank Models
+* Online Recommendation Feedback Loops
+* Real-Time User Event Streaming
+* Distributed Vector Databases
+* Kubernetes Deployment
+* MLflow Experiment Tracking
+* Feature Store Integration
+* A/B Testing Framework
+
+---
+
+## 🧪 Testing
+
+Run the full test suite:
+
+```bash
 pytest tests/ -v --cov=src --cov-report=term-missing
-Local Linting & Static Typing
-Run code formatting, stylistic optimization, and static type analysis:
+```
 
-Bash
-# Style compliance and linting
+---
+
+## 🔍 Code Quality
+
+Linting:
+
+```bash
 ruff check . --fix
+```
 
-# Static type verification
+Type Checking:
+
+```bash
 mypy src/
-🛡️ License
-This project is licensed under the MIT License - see the LICENSE file for details.
+```
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+See the `LICENSE` file for more information.
