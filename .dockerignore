@@ -1,0 +1,40 @@
+# ML artifacts — mounted at runtime, not baked into the image
+data/
+
+# Dev/test files — not needed in production image
+tests/
+notebooks/
+scripts/
+.github/
+htmlcov/
+coverage.xml
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Environment
+.env
+*.env
+.venv/
+venv/
+
+# Git
+.git/
+.gitignore
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
