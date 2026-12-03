@@ -103,7 +103,7 @@ The result is a modern recommendation pipeline capable of generating personalize
 
 ---
 
-## ✨ Features
+##  Features
 
 ### Recommendation Engine
 
